@@ -58,12 +58,18 @@ export function getUserProfile () {
         if (!code) {
           throw new Error('Username is null')
         }
+        const singleQuotePattern = /^'([^'\\]|\\.)*'$/
+        const doubleQuotePattern = /^"([^"\\]|\\.)*"$/
+        const backtickPattern = /^`([^`\\$]|\\.|\$(?!{))*`$/
+        if (!singleQuotePattern.test(code) && !doubleQuotePattern.test(code) && !backtickPattern.test(code)) {
+          throw new Error('Unsafe username pattern')
+        }
         username = eval(code) // eslint-disable-line no-eval
       } catch (err) {
-        username = '\\' + username
+        username = '\\\\' + username
       }
     } else {
-      username = '\\' + username
+      username = '\\\\' + username
     }
 
     const themeKey = config.get<string>('application.theme') as keyof typeof themes
